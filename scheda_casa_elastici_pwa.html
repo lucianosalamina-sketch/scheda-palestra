@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Scheda Casa • Elastici</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            slatebg: '#0f172a',
+            cardbg: '#1e293b',
+            accent: '#38bdf8'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    html, body {
+      background-color: #0f172a;
+      color: #f1f5f9;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+
+    /* Frame ritaglio immagini per griglie 2x2 e 1x3 */
+    .crop-frame {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      border-radius: 0.75rem;
+      background-color: #0b1220;
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      cursor: pointer;
+    }
+    .crop-frame-2x2 {
+      aspect-ratio: 16 / 10;
+    }
+    .crop-frame-1x3 {
+      aspect-ratio: 4 / 3;
+    }
+    .crop-img {
+      position: absolute;
+      top: 0;
+      left: 0;
+      max-width: none !important;
+      object-fit: cover;
+      display: block;
+      transition: opacity 0.2s ease;
+    }
+    /* Griglia 2x2 */
+    .crop-tl { width: 200%; height: 200%; transform: translate(0%, 0%); }
+    .crop-tr { width: 200%; height: 200%; transform: translate(-50%, 0%); }
+    .crop-bl { width: 200%; height: 200%; transform: translate(0%, -50%); }
+    .crop-br { width: 200%; height: 200%; transform: translate(-50%, -50%); }
+
+    /* Riga 1x3 */
+    .crop-c1 { width: 300%; height: 100%; transform: translate(0%, 0%); }
+    .crop-c2 { width: 300%; height: 100%; transform: translate(-33.3333%, 0%); }
+    .crop-c3 { width: 300%; height: 100%; transform: translate(-66.6667%, 0%); }
+
+    /* Safe area per la barra timer fissa in basso */
+    .timer-bar {
+      padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+    }
+    .main-bottom-pad {
+      padding-bottom: calc(9.5rem + env(safe-area-inset-bottom));
+    }
+
+    /* Flash visivo al termine del timer */
+    @keyframes timerFlash {
+      0%, 100% { background-color: rgba(15, 23, 42, 0.96); }
+      25%, 75% { background-color: rgba(56, 189, 248, 0.28); }
+    }
+    .timer-finished {
+      animation: timerFlash 0.9s ease-in-out 2;
+    }
+
+    /* Nasconde scrollbar orizzontale nei tab su schermi piccoli */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-sky-400/30 selection:text-sky-200">
+
+  <!-- HEADER STICKY -->
+  <header class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur-md border-b border-slate-800">
+    <div class="max-w-xl mx-auto px-3.5 pt-3 pb-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <a href="index.html"
+           class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold text-slate-300 bg-slate-800/90 hover:bg-slate-700 active:scale-95 transition border border-slate-700/70">
+          <span aria-hidden="true">←</span>
+          <span>Palestra</span>
+        </a>
+
+        <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white truncate">
+          Scheda Casa <span class="text-sky-400">•</span> Elastici
+        </h1>
+
+        <button id="btnInfo"
+                type="button"
+                aria-label="Consigli pratici elastici"
+                class="w-9 h-9 inline-flex items-center justify-center rounded-xl text-sky-400 bg-slate-800/90 hover:bg-slate-700 active:scale-95 transition border border-slate-700/70 font-bold text-base">
+          ⓘ
+        </button>
+      </div>
+
+      <!-- TAB 4 GIORNI -->
+      <nav aria-label="Giorni di allenamento" class="grid grid-cols-4 gap-1.5 mt-2.5">
+        <button type="button" data-day="g1" class="day-tab px-1.5 py-2 rounded-xl text-xs font-bold transition text-center border">
+          G1 • Lun
+        </button>
+        <button type="button" data-day="g2" class="day-tab px-1.5 py-2 rounded-xl text-xs font-bold transition text-center border">
+          G2 • Mar
+        </button>
+        <button type="button" data-day="g3" class="day-tab px-1.5 py-2 rounded-xl text-xs font-bold transition text-center border">
+          G3 • Gio
+        </button>
+        <button type="button" data-day="g4" class="day-tab px-1.5 py-2 rounded-xl text-xs font-bold transition text-center border">
+          G4 • Ven
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- CONTENUTO PRINCIPALE -->
+  <main class="max-w-xl mx-auto px-3.5 pt-3.5 main-bottom-pad">
+    <!-- Banner giorno di riposo (visibile solo Mer/Sab/Dom) -->
+    <div id="restBanner" class="hidden mb-3 px-3.5 py-2 rounded-2xl bg-sky-500/10 border border-sky-400/30 text-sky-200 text-xs font-medium flex items-center gap-2">
+      <span class="text-sky-400 text-sm" aria-hidden="true">✦</span>
+      <span>Oggi è giorno di riposo — seleziona la sessione che vuoi fare</span>
+    </div>
+
+    <!-- Intestazione del giorno selezionato -->
+    <section id="dayHeader" class="mb-3.5 rounded-2xl bg-slate-800/90 border border-slate-700/70 p-3.5 shadow-sm">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <p id="dayLabel" class="text-[11px] font-bold uppercase tracking-wider text-sky-400"></p>
+          <h2 id="dayTitle" class="text-base sm:text-lg font-extrabold text-white mt-0.5 leading-snug"></h2>
+          <p id="dayMeta" class="text-xs text-slate-300 mt-1"></p>
+        </div>
+        <button id="btnFullCharts"
+                type="button"
+                class="shrink-0 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-900/90 text-sky-300 border border-sky-400/30 hover:bg-slate-700 active:scale-95 transition">
+          Vedi tavole intere del giorno
+        </button>
+      </div>
+    </section>
+
+    <!-- Lista esercizi -->
+    <div id="exerciseList" class="space-y-3.5"></div>
+  </main>
+
+  <!-- BARRA TIMER FISSA IN BASSO -->
+  <aside id="timerBar"
+         aria-label="Timer di recupero"
+         class="timer-bar fixed bottom-0 inset-x-0 z-30 bg-slate-900/95 backdrop-blur-md border-t border-slate-700/80 shadow-2xl">
+    <!-- Barra di avanzamento sottile in alto -->
+    <div class="w-full h-1 bg-slate-800 overflow-hidden">
+      <div id="timerProgress" class="h-full bg-sky-400 transition-all duration-300" style="width: 100%;"></div>
+    </div>
+
+    <div class="max-w-xl mx-auto px-3.5 pt-2.5">
+      <!-- Riga superiore: Display + Controlli principali -->
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-baseline gap-2">
+          <span id="timerDisplay" class="text-3xl font-extrabold tabular-nums tracking-tight text-white leading-none">01:00</span>
+          <span id="timerStatus" class="text-[11px] font-semibold text-slate-400 uppercase tracking-wide">Pronto</span>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <button id="btnMinus15" type="button"
+                  class="px-2.5 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-200 border border-slate-700 active:scale-95 transition">
+            -15s
+          </button>
+          <button id="btnPlus15" type="button"
+                  class="px-2.5 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-200 border border-slate-700 active:scale-95 transition">
+            +15s
+          </button>
+          <button id="btnPlayPause" type="button"
+                  class="px-4 py-2 rounded-xl text-xs font-extrabold bg-sky-400 text-slate-950 hover:bg-sky-300 active:scale-95 transition shadow-sm">
+            Avvia
+          </button>
+          <button id="btnReset" type="button" aria-label="Azzera timer"
+                  class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 active:scale-95 transition">
+            Reset
+          </button>
+        </div>
+      </div>
+
+      <!-- Riga inferiore: Preset rapidi -->
+      <div class="flex items-center justify-between gap-2 mt-2">
+        <div class="flex items-center gap-1.5">
+          <button type="button" data-preset="60" class="preset-btn px-3 py-1 rounded-full text-xs font-semibold bg-slate-800 text-sky-300 border border-sky-400/40 active:scale-95 transition">
+            60s
+          </button>
+          <button type="button" data-preset="90" class="preset-btn px-3 py-1 rounded-full text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 active:scale-95 transition">
+            90s
+          </button>
+          <button type="button" data-preset="120" class="preset-btn px-3 py-1 rounded-full text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 active:scale-95 transition">
+            2:00 Plank
+          </button>
+        </div>
+        <span id="wakeBadge" class="text-[10px] font-medium text-slate-400 hidden">Schermo attivo</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MODALE CONSIGLI ELASTICI (ⓘ) -->
+  <div id="infoModal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm p-4 flex items-center justify-center">
+    <div class="w-full max-w-md rounded-2xl bg-slate-800 border border-slate-700 p-5 shadow-2xl">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <h3 class="text-base font-extrabold text-white">Consigli pratici • Elastici</h3>
+        <button id="closeInfoModal" type="button" aria-label="Chiudi"
+                class="w-8 h-8 rounded-xl bg-slate-900 text-slate-300 hover:text-white flex items-center justify-center font-bold">
+          ✕
+        </button>
+      </div>
+      <ul class="space-y-2.5 text-sm text-slate-200 leading-relaxed">
+        <li class="p-2.5 rounded-xl bg-slate-900/70 border border-slate-700/60">
+          <strong class="text-sky-400 block text-xs uppercase tracking-wide mb-0.5">Ancoraggio sicuro alla porta</strong>
+          Posizionati sempre sul lato in cui la porta si chiude verso lo stipite: tirando la banda la terrai chiusa in sicurezza senza rischiare che si apra.
+        </li>
+        <li class="p-2.5 rounded-xl bg-slate-900/70 border border-slate-700/60">
+          <strong class="text-sky-400 block text-xs uppercase tracking-wide mb-0.5">Tempo esecutivo e tensione</strong>
+          Parti sempre con l'elastico già leggermente in tensione, fai <strong>1 secondo di fermo</strong> nel punto di massima contrazione e controlla il ritorno (eccentrica) in <strong>2–3 secondi</strong>.
+        </li>
+        <li class="p-2.5 rounded-xl bg-slate-900/70 border border-slate-700/60">
+          <strong class="text-sky-400 block text-xs uppercase tracking-wide mb-0.5">Gestione delle resistenze</strong>
+          Usa una banda <strong>leggera</strong> (5–15 kg) per alzate laterali, face pull e deltoidi posteriori; <strong>media</strong> (15–25 kg) per petto, braccia e pullover; <strong>pesante</strong> (25–35+ kg) per dorso e gambe.
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- MODALE LIGHTBOX / TAVOLE INTERE -->
+  <div id="lightboxModal" class="fixed inset-0 z-50 hidden bg-slate-950/95 backdrop-blur-sm p-3 sm:p-5 flex flex-col">
+    <div class="max-w-3xl w-full mx-auto flex items-center justify-between gap-2 pb-3">
+      <h3 id="lightboxTitle" class="text-sm sm:text-base font-bold text-white truncate"></h3>
+      <button id="closeLightbox" type="button" aria-label="Chiudi anteprima"
+              class="shrink-0 px-3 py-1.5 rounded-xl bg-slate-800 text-slate-100 border border-slate-700 text-xs font-bold active:scale-95 transition">
+        Chiudi ✕
+      </button>
+    </div>
+    <div id="lightboxBody" class="max-w-3xl w-full mx-auto flex-1 overflow-y-auto space-y-4 pb-6"></div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // DATI COMPLETI DELLA SCHEDA (4 GIORNI)
+    // =========================================================================
+    const WORKOUT_DAYS = {
+      g1: {
+        id: 'g1',
+        shortLabel: 'Giorno 1 • Lunedì',
+        title: 'Petto, Spalle, Tricipiti, Core',
+        meta: 'Recupero: 60s  •  Fase eccentrica: 2–3s',
+        defaultRest: 60,
+        charts: [
+          { src: './images/g1_parte1.jpg', label: 'Giorno 1 — Tavola 1 (Esercizi 1–3)' },
+          { src: './images/g1_parte2.jpg', label: 'Giorno 1 — Tavola 2 (Esercizi 4–7)' }
+        ],
+        exercises: [
+          {
+            num: 1,
+            name: 'Band Chest Fly + Banded Push-Ups (Superset)',
+            reps: '2 risc. (15-20) + 3×15-12-10 in SS con 3×20 Push-Ups',
+            desc: 'Ancora l\'elastico dietro ad altezza petto e chiudi le braccia davanti a te. Subito dopo, piegamenti con elastico dietro la schiena bloccato sotto i palmi.',
+            rest: 60,
+            supersetImages: [
+              { src: './images/g1_parte1.jpg', crop: 'tl', grid: '2x2', label: '1A • Band Chest Fly', svgType: 'chest_fly' },
+              { src: './images/g1_parte1.jpg', crop: 'tr', grid: '2x2', label: '1B • Banded Push-Ups', svgType: 'pushup' }
+            ]
+          },
+          {
+            num: 2,
+            name: 'Incline Band Chest Press',
+            reps: '4 × 15-15-12-12',
+            desc: 'Blocca l\'elastico in basso alla base della porta dietro di te (passo sfalsato) e spingi le braccia avanti-alto a 30°–45°.',
+            rest: 60,
+            img: './images/g1_parte1.jpg',
+            crop: 'bl',
+            grid: '2x2',
+            svgType: 'incline_press'
+          },
+          {
+            num: 3,
+            name: 'Band Lateral Raises',
+            reps: '4 × 15-15-12-12',
+            desc: 'In piedi sopra un elastico leggero (un piede per meno tensione, due per aumentarla), solleva le braccia lateralmente fino alle spalle.',
+            rest: 60,
+            img: './images/g1_parte1.jpg',
+            crop: 'br',
+            grid: '2x2',
+            svgType: 'lateral_raise'
+          },
+          {
+            num: 4,
+            name: 'Band Shoulder Press',
+            reps: '3 × 15-15-12',
+            desc: 'In piedi sopra l\'elastico (o seduto su una sedia), parti dalle spalle e spingi verso l\'alto estendendo le braccia.',
+            rest: 60,
+            img: './images/g1_parte2.jpg',
+            crop: 'tl',
+            grid: '2x2',
+            svgType: 'shoulder_press'
+          },
+          {
+            num: 5,
+            name: 'Band Triceps Push Down',
+            reps: '3 × 15',
+            desc: 'Elastico ancorato in alto alla porta; gomiti bloccati ai fianchi, estendi completamente gli avambracci verso il basso.',
+            rest: 60,
+            img: './images/g1_parte2.jpg',
+            crop: 'tr',
+            grid: '2x2',
+            svgType: 'triceps_pushdown'
+          },
+          {
+            num: 6,
+            name: 'Dip su sedia',
+            reps: '3 × 20',
+            desc: 'Mani sul bordo di una sedia stabile o divano dietro di te, gambe tese avanti; piega i gomiti a 90° e risali spingendo coi tricipiti.',
+            rest: 60,
+            img: './images/g1_parte2.jpg',
+            crop: 'bl',
+            grid: '2x2',
+            svgType: 'dip'
+          },
+          {
+            num: 7,
+            name: 'Plank',
+            reps: '3 × 2 minuti',
+            desc: 'Avambracci e punte dei piedi a terra, corpo perfettamente allineato, contrai forte addome e glutei.',
+            rest: 60,
+            plankTimer: 120,
+            img: './images/g1_parte2.jpg',
+            crop: 'br',
+            grid: '2x2',
+            svgType: 'plank'
+          }
+        ]
+      },
+
+      g2: {
+        id: 'g2',
+        shortLabel: 'Giorno 2 • Martedì',
+        title: 'Schiena, Deltoidi Posteriori, Bicipiti, Addome',
+        meta: 'Recupero: 60s',
+        defaultRest: 60,
+        charts: [
+          { src: './images/g2_parte1.jpg', label: 'Giorno 2 — Tavola 1 (Esercizi 1–4)' },
+          { src: './images/g2_parte2.jpg', label: 'Giorno 2 — Tavola 2 (Esercizi 5–8)' }
+        ],
+        exercises: [
+          {
+            num: 1,
+            name: 'Seated Band Row (Presa Stretta)',
+            reps: '2 risc. (15-20) + 4 × 15-15-12-10',
+            desc: 'Seduto a terra a gambe tese, elastico medio/pesante sotto la pianta dei piedi, tira verso l\'addome a gomiti stretti chiudendo le scapole.',
+            rest: 60,
+            img: './images/g2_parte1.jpg',
+            crop: 'tl',
+            grid: '2x2',
+            svgType: 'seated_row'
+          },
+          {
+            num: 2,
+            name: 'Underhand Band Lat Pulldown',
+            reps: '4 × 15-15-12-10',
+            desc: 'Elastico ancorato in alto alla porta; in ginocchio, impugna a larghezza spalle con palmi verso il viso e tira i gomiti verso il basso.',
+            rest: 60,
+            img: './images/g2_parte1.jpg',
+            crop: 'tr',
+            grid: '2x2',
+            svgType: 'lat_pulldown'
+          },
+          {
+            num: 3,
+            name: 'Band Pullover',
+            reps: '3 × 15',
+            desc: 'Elastico ancorato in alto; in piedi con busto leggermente inclinato e braccia quasi tese, tira dall\'alto fino alle cosce contraendo i dorsali.',
+            rest: 60,
+            img: './images/g2_parte1.jpg',
+            crop: 'bl',
+            grid: '2x2',
+            svgType: 'pullover'
+          },
+          {
+            num: 4,
+            name: 'Band Face Pull',
+            reps: '4 × 15-15-12-10',
+            desc: 'Elastico leggero/medio ad altezza viso; pollici indietro, tira verso la fronte aprendo i gomiti ed extraruotando le spalle.',
+            rest: 60,
+            img: './images/g2_parte1.jpg',
+            crop: 'br',
+            grid: '2x2',
+            svgType: 'face_pull'
+          },
+          {
+            num: 5,
+            name: 'Band Pull-Apart',
+            reps: '3 × 15',
+            desc: 'In piedi, impugna un elastico leggero davanti al petto a braccia quasi tese e aprilo verso l\'esterno fino a sfiorare il petto.',
+            rest: 60,
+            img: './images/g2_parte2.jpg',
+            crop: 'tl',
+            grid: '2x2',
+            svgType: 'pull_apart'
+          },
+          {
+            num: 6,
+            name: 'Band Curl "21"',
+            reps: '3 × 7/7/7',
+            desc: 'In piedi sull\'elastico senza pause: 7 rep da giù a 90°, 7 rep da 90° a su, 7 rep complete.',
+            rest: 60,
+            img: './images/g2_parte2.jpg',
+            crop: 'tr',
+            grid: '2x2',
+            svgType: 'bicep_curl'
+          },
+          {
+            num: 7,
+            name: 'Seated Band Curl',
+            reps: '4 × 15-15-12-12',
+            desc: 'Seduto su una sedia, blocca l\'elastico sotto i piedi e fletti i gomiti ruotando i polsi verso l\'alto.',
+            rest: 60,
+            img: './images/g2_parte2.jpg',
+            crop: 'bl',
+            grid: '2x2',
+            svgType: 'seated_curl'
+          },
+          {
+            num: 8,
+            name: 'Reverse ABS Crunch',
+            reps: '4 × 20',
+            desc: 'Supino su tappetino, piega le ginocchia e porta le cosce verso il petto staccando leggermente il bacino con controllo.',
+            rest: 60,
+            img: './images/g2_parte2.jpg',
+            crop: 'br',
+            grid: '2x2',
+            svgType: 'reverse_crunch'
+          }
+        ]
+      },
+
+      g3: {
+        id: 'g3',
+        shortLabel: 'Giorno 3 • Giovedì',
+        title: 'Mix Gambe / Addominali',
+        meta: 'Recupero: 60s',
+        defaultRest: 60,
+        charts: [
+          { src: './images/g3_parte1.jpg', label: 'Giorno 3 — Tavola 1 (Esercizi 1–4)' },
+          { src: './images/g3_parte2.jpg', label: 'Giorno 3 — Tavola 2 (Esercizi 5–7)' },
+          { src: './images/g1_parte2.jpg', label: 'Plank (Rif. Giorno 1 — Tavola 2)' }
+        ],
+        exercises: [
+          {
+            num: 1,
+            name: 'Banded Squat (o Corpo Libero)',
+            reps: '3 × 25',
+            desc: 'Piedi leggermente più larghi delle spalle, scendi fino a cosce parallele. Passa l\'elastico sotto i piedi e dietro le spalle se vuoi più carico.',
+            rest: 60,
+            img: './images/g3_parte1.jpg',
+            crop: 'tl',
+            grid: '2x2',
+            svgType: 'squat'
+          },
+          {
+            num: 2,
+            name: 'Standing Band Hip Adduction',
+            reps: '3 × 15 (per lato)',
+            desc: 'Elastico ancorato in basso alla porta intorno alla caviglia interna; porta la gamba verso l\'interno incrociandola davanti all\'altra.',
+            rest: 60,
+            img: './images/g3_parte1.jpg',
+            crop: 'tr',
+            grid: '2x2',
+            svgType: 'adduction'
+          },
+          {
+            num: 3,
+            name: 'Seated Band Leg Extension',
+            reps: '3 × 15 (per gamba)',
+            desc: 'Seduto su sedia robusta, elastico legato alla gamba posteriore della sedia e alla caviglia; estendi il ginocchio contraendo il quadricipite.',
+            rest: 60,
+            img: './images/g3_parte1.jpg',
+            crop: 'bl',
+            grid: '2x2',
+            svgType: 'leg_extension'
+          },
+          {
+            num: 4,
+            name: 'Banded Bulgarian Split Squat',
+            reps: '3 × 15 (per gamba)',
+            desc: 'Piede dietro su divano/sedia, elastico medio/pesante sotto il piede anteriore e sopra le spalle; scendi controllando il busto.',
+            rest: 60,
+            img: './images/g3_parte1.jpg',
+            crop: 'br',
+            grid: '2x2',
+            svgType: 'bulgarian'
+          },
+          {
+            num: 5,
+            name: 'Seated Band Leg Curl',
+            reps: '3 × 15',
+            desc: 'Seduto su una sedia di fronte alla porta, elastico ancorato in basso dietro le caviglie; piega le ginocchia tirando i talloni sotto la sedia.',
+            rest: 60,
+            img: './images/g3_parte2.jpg',
+            crop: 'c1',
+            grid: '1x3',
+            svgType: 'leg_curl'
+          },
+          {
+            num: 6,
+            name: 'Standing Calf Raise',
+            reps: '2 × 20 (per gamba)',
+            desc: 'Avampiede su un gradino o libro spesso, sali sulle punte con 1s di fermo in alto e scendi lentamente allungando il polpaccio.',
+            rest: 60,
+            img: './images/g3_parte2.jpg',
+            crop: 'c2',
+            grid: '1x3',
+            svgType: 'calf'
+          },
+          {
+            num: 7,
+            name: 'Kneeling Band Crunch',
+            reps: '4 × 20',
+            desc: 'Elastico ancorato in alto alla porta; in ginocchio tenendo i capi vicino alle tempie, fletti il busto verso il basso contraendo l\'addome.',
+            rest: 60,
+            img: './images/g3_parte2.jpg',
+            crop: 'c3',
+            grid: '1x3',
+            svgType: 'band_crunch'
+          },
+          {
+            num: 8,
+            name: 'Plank',
+            reps: '3 × 2 minuti',
+            desc: 'Avambracci e punte dei piedi a terra, corpo rigido e allineato.',
+            rest: 60,
+            plankTimer: 120,
+            img: './images/g1_parte2.jpg',
+            crop: 'br',
+            grid: '2x2',
+            svgType: 'plank'
+          }
+        ]
+      },
+
+      g4: {
+        id: 'g4',
+        shortLabel: 'Giorno 4 • Venerdì',
+        title: 'Mix Parte Superiore',
+        meta: 'Recupero: 60–90s',
+        defaultRest: 90,
+        charts: [
+          { src: './images/g4_parte1.jpg', label: 'Giorno 4 — Tavola 1 (Esercizi 1–3)' },
+          { src: './images/g1_parte2.jpg', label: 'Shoulder Press (Rif. Giorno 1 — Tavola 2)' },
+          { src: './images/g1_parte1.jpg', label: 'Lateral Raises & Chest Fly (Rif. Giorno 1 — Tavola 1)' }
+        ],
+        exercises: [
+          {
+            num: 1,
+            name: 'Wide Grip Band Lat Pulldown',
+            reps: '1 risc. (15-20) + 3 × 20',
+            desc: 'Elastico ancorato in alto; in ginocchio, impugna più largo delle spalle con palmi avanti e tira verso il petto alto portando i gomiti ai fianchi.',
+            rest: 90,
+            img: './images/g4_parte1.jpg',
+            crop: 'c1',
+            grid: '1x3',
+            svgType: 'lat_pulldown'
+          },
+          {
+            num: 2,
+            name: 'Seated Band Row (Presa Larga)',
+            reps: '3 × 20',
+            desc: 'Seduto a terra con elastico sotto i piedi, presa media/larga, tira verso la parte bassa dello stomaco/ombelico adducendo le scapole.',
+            rest: 90,
+            img: './images/g4_parte1.jpg',
+            crop: 'c2',
+            grid: '1x3',
+            svgType: 'seated_row'
+          },
+          {
+            num: 3,
+            name: 'Standing Band Chest Press',
+            reps: '1 risc. (15-20) + 3 × 20',
+            desc: 'Elastico ancorato dietro ad altezza petto in passo sfalsato, spingi avanti a livello del petto (in alternativa: Banded Push-Ups).',
+            rest: 90,
+            img: './images/g4_parte1.jpg',
+            crop: 'c3',
+            grid: '1x3',
+            svgType: 'chest_fly'
+          },
+          {
+            num: 4,
+            name: 'Band Shoulder Press',
+            reps: '3 × 20',
+            desc: 'In piedi o seduto con l\'elastico sotto i piedi/sedia, spingi verso l\'alto sopra la testa.',
+            rest: 90,
+            img: './images/g1_parte2.jpg',
+            crop: 'tl',
+            grid: '2x2',
+            svgType: 'shoulder_press'
+          },
+          {
+            num: 5,
+            name: 'Band Lateral Raises',
+            reps: '3 × 20',
+            desc: 'Elastico leggero sotto i piedi, solleva lateralmente fino alle spalle con discesa lenta e controllata.',
+            rest: 60,
+            img: './images/g1_parte1.jpg',
+            crop: 'br',
+            grid: '2x2',
+            svgType: 'lateral_raise'
+          },
+          {
+            num: 6,
+            name: 'Band Chest Fly',
+            reps: '3 × 20',
+            desc: 'Elastico ancorato dietro ad altezza petto, chiudi le braccia davanti al petto e riapri lentamente sentendo l\'allungamento.',
+            rest: 60,
+            img: './images/g1_parte1.jpg',
+            crop: 'tl',
+            grid: '2x2',
+            svgType: 'chest_fly'
+          }
+        ]
+      }
+    };
+
+    // =========================================================================
+    // FALLBACK SVG VETTORIALE (quando ./images/*.jpg non è ancora caricato)
+    // =========================================================================
+    function getFallbackSVG(type, expectedPath) {
+      const cleanPath = expectedPath.replace('./', '');
+      const shapes = {
+        chest_fly: `
+          <rect x="26" y="18" width="10" height="84" rx="2" fill="#334155"/>
+          <line x1="36" y1="48" x2="112" y2="54" stroke="#38bdf8" stroke-width="3.5" stroke-dasharray="4 2"/>
+          <circle cx="95" cy="34" r="9" fill="#94a3b8"/>
+          <path d="M95 43 L95 76 M95 52 L116 54 M95 76 L85 102 M95 76 L108 102" stroke="#e2e8f0" stroke-width="4.5" stroke-linecap="round"/>
+          <path d="M122 48 L134 54 L122 60" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>`,
+        pushup: `
+          <line x1="20" y1="96" x2="180" y2="96" stroke="#334155" stroke-width="2"/>
+          <path d="M58 64 L145 78" stroke="#e2e8f0" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="48" cy="58" r="8" fill="#94a3b8"/>
+          <path d="M62 66 L58 94 M145 78 L156 94" stroke="#e2e8f0" stroke-width="4.5" stroke-linecap="round"/>
+          <path d="M58 94 Q68 50 82 68" fill="none" stroke="#38bdf8" stroke-width="3.5"/>`,
+        incline_press: `
+          <rect x="26" y="18" width="10" height="84" rx="2" fill="#334155"/>
+          <line x1="36" y1="94" x2="128" y2="38" stroke="#38bdf8" stroke-width="3.5"/>
+          <circle cx="96" cy="36" r="9" fill="#94a3b8"/>
+          <path d="M96 45 L92 76 M96 52 L128 38 M92 76 L80 102 M92 76 L106 102" stroke="#e2e8f0" stroke-width="4.5" stroke-linecap="round"/>`,
+        lateral_raise: `
+          <line x1="78" y1="102" x2="122" y2="102" stroke="#38bdf8" stroke-width="3.5"/>
+          <line x1="78" y1="102" x2="48" y2="48" stroke="#38bdf8" stroke-width="3"/>
+          <line x1="122" y1="102" x2="152" y2="48" stroke="#38bdf8" stroke-width="3"/>
+          <circle cx="100" cy="30" r="9" fill="#94a3b8"/>
+          <path d="M100 39 L100 72 M48 48 L152 48 M100 72 L86 102 M100 72 L114 102" stroke="#e2e8f0" stroke-width="4.5" stroke-linecap="round"/>`,
+        shoulder_press: `
+          <line x1="80" y1="102" x2="120" y2="102" stroke="#38bdf8" stroke-width="3.5"/>
+          <line x1="80" y1="102" x2="76" y2="20" stroke="#38bdf8" stroke-width="3"/>
+          <line x1="120" y1="102" x2="124" y2="20" stroke="#38bdf8" stroke-width="3"/>
+          <circle cx="100" cy="36" r="9" fill="#94a3b8"/>
+          <path d="M100 45 L100 74 M100 50 L76 20 M100 50 L124 20 M100 74 L86 102 M100 74 L114 102" stroke="#e2e8f0" stroke-width="4.5" stroke-linecap="round"/>`,
+        triceps_pushdown: `
+          <rect x="156" y="14" width="10" height="88" rx="2" fill="#334155"/>
+          <line x1="156" y1="22" x2="104" y2="68" stroke="#38bdf8" stroke-width="3.5"/>
+          <circle cx="88" cy="34" r="9" fill="#94a3b8"/>
+          <path d="M88 43 L88 74 M88 50 L96 64 L106 72 M88 74 L80 102 M88 74 L96 102" stroke="#e2e8f0" stroke-width="4.5" stroke-linecap="round"/>`,
+        dip: `
+          <rect x="38" y="64" width="32" height="36" rx="4" fill="#334155"/>
+          <circle cx="96" cy="36" r="9" fill="#94a3b8"/>
+          <path d="M94 45 L90 74 L144 98 M92 52 L66 64" stroke="#e2e8f0" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>`,
+        plank: `
+          <line x1="20" y1="92" x2="180" y2="92" stroke="#334155" stroke-width="2"/>
+          <path d="M56 68 L152 72" stroke="#e2e8f0" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="44" cy="64" r="8" fill="#94a3b8"/>
+          <path d="M62 70 L62 89 L46 89 M152 72 L156 90" stroke="#e2e8f0" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <line x1="78" y1="78" x2="122" y2="78" stroke="#38bdf8" stroke-width="3" stroke-dasharray="4 3"/>`,
+        seated_row: `
+          <line x1="20" y1="96" x2="180" y2="96" stroke="#334155" stroke-width="2"/>
+          <circle cx="72" cy="40" r="9" fill="#94a3b8"/>
+          <path d="M72 49 L72 86 L146 88 M72 58 L92 66" stroke="#e2e8f0" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <line x1="92" y1="66" x2="148" y2="86" stroke="#38bdf8" stroke-width="3.5"/>`,
+        lat_pulldown: `
+          <rect x="152" y="14" width="10" height="88" rx="2" fill="#334155"/>
+          <line x1="152" y1="20" x2="104" y2="54" stroke="#38bdf8" stroke-width="3.5"/>
+          <circle cx="88" cy="46" r="9" fill="#94a3b8"/>
+          <path d="M88 55 L88 84 L74 96 M88 60 L104 54" stroke="#e2e8f0" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>`,
+        pullover: `
+          <rect x="152" y="14" width="10" height="88" rx="2" fill="#334155"/>
+          <line x1="152" y1="20" x2="108" y2="74" stroke="#38bdf8" stroke-width="3.5"/>
+          <circle cx="84" cy="36" r="9" fill="#94a3b8"/>
+          <path d="M82 45 L74 74 L82 102 M82 52 L108 74" stroke="#e2e8f0" stroke-width="4.5" stroke-linecap="round"/>`,
+        face_pull: `
+          <rect x="152" y="14" width="10" height="88" rx="2" fill="#334155"/>
+          <line x1="152" y1="38" x2="96" y2="38" stroke="#38bdf8" stroke-width="3.5"/>
+          <circle cx="84" cy="36" r="9" fill="#94a3b8"/>
+          <path d="M84 45 L84 74 M84 50 L96 38 M84 74 L76 102 M84 74 L92 102" stroke="#e2e8f0" stroke-width="4.5" stroke-linecap="round"/>`,
+        pull_apart: `
+          <line x1="48" y1="48" x2="152" y2="48" stroke="#38bdf8" stroke-width="4"/>
+          <circle cx="100" cy="30" r="9" fill="#94a3b8"/>
+          <path d="M100 39 L100 74 M54 48 L146 48 M100 74 L88 102 M100 74 L112 102" stroke="#e2e8f0" stroke-width="4.5" stroke-linecap="round"/>`,
+        bicep_curl: `
+          <line x1="82" y1="102" x2="118" y2="102" stroke="#38bdf8" stroke-width="3.5"/>
+          <line x1="82" y1="102" x2="84" y2="54" stroke="#38bdf8" stroke-width="3"/>
+          <line x1="118" y1="102" x2="116" y2="54" stroke="#38bdf8" stroke-width="3"/>
+          <circle cx="100" cy="30" r="9" fill="#94a3b8"/>
+          <path d="M100 39 L100 74 M100 48 L86 64 L84 54 M100 48 L114 64 L116 54 M100 74 L88 102 M100 74 L112 102" stroke="#e2e8f0" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>`,
+        seated_curl: `
+          <rect x="64" y="68" width="28" height="32" rx="3" fill="#334155"/>
+          <line x1="114" y1="100" x2="102" y2="56" stroke="#38bdf8" stroke-width="3.5"/>
+          <circle cx="84" cy="34" r="9" fill="#94a3b8"/>
+          <path d="M84 43 L84 72 L112 72 L114 100 M84 52 L96 64 L102 56" stroke="#e2e8f0" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>`,
+        reverse_crunch: `
+          <line x1="20" y1="94" x2="180" y2="94" stroke="#334155" stroke-width="2"/>
+          <circle cx="52" cy="84" r="8" fill="#94a3b8"/>
+          <path d="M60 88 L108 86 L124 56 L146 62" stroke="#e2e8f0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M114 48 Q104 42 96 52" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>`,
+        squat: `
+          <line x1="80" y1="102" x2="120" y2="102" stroke="#38bdf8" stroke-width="3.5"/>
+          <line x1="82" y1="102" x2="92" y2="46" stroke="#38bdf8" stroke-width="3"/>
+          <circle cx="96" cy="34" r="9" fill="#94a3b8"/>
+          <path d="M94 43 L84 72 L112 76 L108 102 M84 72 L84 102" stroke="#e2e8f0" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>`,
+        adduction: `
+          <rect x="152" y="18" width="10" height="84" rx="2" fill="#334155"/>
+          <line x1="152" y1="92" x2="82" y2="92" stroke="#38bdf8" stroke-width="3.5"/>
+          <circle cx="100" cy="30" r="9" fill="#94a3b8"/>
+          <path d="M100 39 L100 70 M100 70 L106 102 M100 70 L82 94" stroke="#e2e8f0" stroke-width="4.5" stroke-linecap="round"/>`,
+        leg_extension: `
+          <rect x="52" y="64" width="32" height="36" rx="3" fill="#334155"/>
+          <line x1="58" y1="94" x2="140" y2="74" stroke="#38bdf8" stroke-width="3.5"/>
+          <circle cx="72" cy="34" r="9" fill="#94a3b8"/>
+          <path d="M72 43 L72 72 L140 72" stroke="#e2e8f0" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>`,
+        bulgarian: `
+          <rect x="34" y="68" width="30" height="32" rx="3" fill="#334155"/>
+          <line x1="126" y1="100" x2="112" y2="46" stroke="#38bdf8" stroke-width="3.5"/>
+          <circle cx="110" cy="32" r="9" fill="#94a3b8"/>
+          <path d="M110 41 L106 70 L128 74 L126 100 M106 70 L86 86 L62 70" stroke="#e2e8f0" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>`,
+        leg_curl: `
+          <rect x="52" y="64" width="32" height="36" rx="3" fill="#334155"/>
+          <rect x="154" y="18" width="10" height="84" rx="2" fill="#334155"/>
+          <line x1="154" y1="92" x2="94" y2="94" stroke="#38bdf8" stroke-width="3.5"/>
+          <circle cx="72" cy="34" r="9" fill="#94a3b8"/>
+          <path d="M72 43 L72 72 L106 72 L94 96" stroke="#e2e8f0" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>`,
+        calf: `
+          <rect x="82" y="88" width="36" height="14" rx="3" fill="#334155"/>
+          <circle cx="100" cy="24" r="9" fill="#94a3b8"/>
+          <path d="M100 33 L100 62 L98 86" stroke="#e2e8f0" stroke-width="4.5" stroke-linecap="round"/>
+          <path d="M126 84 L126 58 M120 64 L126 58 L132 64" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>`,
+        band_crunch: `
+          <rect x="34" y="14" width="10" height="88" rx="2" fill="#334155"/>
+          <line x1="44" y1="20" x2="112" y2="56" stroke="#38bdf8" stroke-width="3.5"/>
+          <circle cx="118" cy="54" r="9" fill="#94a3b8"/>
+          <path d="M110 60 L98 84 L122 96" stroke="#e2e8f0" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>`
+      };
+
+      const body = shapes[type] || shapes.chest_fly;
+      return `
+        <div class="w-full h-full flex flex-col items-center justify-center bg-slate-900/95 relative p-2 select-none">
+          <svg viewBox="0 0 200 116" class="w-full h-full max-h-36" aria-hidden="true">
+            ${body}
+          </svg>
+          <span class="absolute bottom-1.5 right-2 px-1.5 py-0.5 rounded bg-slate-800/90 border border-slate-700 text-[10px] font-mono text-slate-400">
+            ${cleanPath}
+          </span>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // RENDERING GIORNI ED ESERCIZI
+    // =========================================================================
+    let currentDayId = 'g1';
+
+    function renderImageBox({ src, crop, grid, label, svgType, title }) {
+      const frameClass = grid === '1x3' ? 'crop-frame-1x3' : 'crop-frame-2x2';
+      const cropClass = `crop-${crop}`;
+      const safeTitle = title.replace(/"/g, '&quot;');
+      const safeSrc = src.replace(/"/g, '&quot;');
+
+      return `
+        <div class="crop-frame ${frameClass} group"
+             role="button"
+             tabindex="0"
+             aria-label="Ingrandisci immagine: ${safeTitle}"
+             data-lightbox-src="${safeSrc}"
+             data-lightbox-title="${safeTitle}"
+             data-lightbox-svg="${svgType}">
+          <img src="${safeSrc}"
+               alt="${safeTitle}"
+               loading="lazy"
+               class="crop-img ${cropClass}"
+               onerror="handleImgError(this, '${svgType}', '${safeSrc}')" />
+          ${label ? `<span class="absolute top-1.5 left-1.5 z-10 px-2 py-0.5 rounded-md bg-slate-950/80 text-[10px] font-bold text-sky-300 border border-slate-700/80">${label}</span>` : ''}
+          <span class="absolute bottom-1.5 left-1.5 z-10 px-1.5 py-0.5 rounded-md bg-slate-950/75 text-[10px] font-semibold text-slate-300 opacity-90 group-hover:opacity-100">
+            🔍 Ingrandisci
+          </span>
+        </div>
+      `;
+    }
+
+    window.handleImgError = function (imgEl, svgType, expectedPath) {
+      const parent = imgEl.parentElement;
+      if (!parent || parent.dataset.fallbackApplied) return;
+      parent.dataset.fallbackApplied = '1';
+      imgEl.remove();
+      parent.insertAdjacentHTML('afterbegin', getFallbackSVG(svgType, expectedPath));
+    };
+
+    function renderDay(dayId) {
+      currentDayId = dayId;
+      const day = WORKOUT_DAYS[dayId];
+      if (!day) return;
+
+      // Aggiorna stile tab
+      document.querySelectorAll('.day-tab').forEach(btn => {
+        const active = btn.dataset.day === dayId;
+        btn.className = active
+          ? 'day-tab px-1.5 py-2 rounded-xl text-xs font-extrabold transition text-center border bg-sky-400 text-slate-950 border-sky-300 shadow-sm'
+          : 'day-tab px-1.5 py-2 rounded-xl text-xs font-bold transition text-center border bg-slate-800/80 text-slate-300 border-slate-700/70 hover:bg-slate-700';
+      });
+
+      document.getElementById('dayLabel').textContent = day.shortLabel;
+      document.getElementById('dayTitle').textContent = day.title;
+      document.getElementById('dayMeta').textContent = day.meta;
+
+      const list = document.getElementById('exerciseList');
+      list.innerHTML = day.exercises.map(ex => {
+        const mediaHtml = ex.supersetImages
+          ? `<div class="grid grid-cols-2 gap-2 mt-3">
+               ${ex.supersetImages.map(item => renderImageBox({ ...item, title: `${ex.name} — ${item.label}` })).join('')}
+             </div>`
+          : `<div class="mt-3">
+               ${renderImageBox({ src: ex.img, crop: ex.crop, grid: ex.grid, svgType: ex.svgType, title: ex.name })}
+             </div>`;
+
+        const quickTimers = [];
+        if (ex.plankTimer) {
+          quickTimers.push(`
+            <button type="button" onclick="launchTimer(${ex.plankTimer}, true)"
+                    class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold bg-sky-400/15 text-sky-300 border border-sky-400/40 active:scale-95 transition">
+              ⏱ Avvia 2:00 Plank
+            </button>
+          `);
+        }
+        quickTimers.push(`
+          <button type="button" onclick="launchTimer(${ex.rest}, true)"
+                  class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900/90 text-slate-200 border border-slate-700 hover:border-sky-400/50 active:scale-95 transition">
+            ⏱ Rec. ${ex.rest}s
+          </button>
+        `);
+
+        return `
+          <article class="rounded-2xl bg-cardbg border border-slate-700/70 p-3.5 shadow-sm">
+            <div class="flex items-start gap-2.5">
+              <span class="shrink-0 w-7 h-7 rounded-xl bg-sky-400/15 border border-sky-400/40 text-sky-300 font-extrabold text-xs flex items-center justify-center mt-0.5">
+                ${ex.num}
+              </span>
+              <div class="min-w-0 flex-1">
+                <h3 class="text-sm sm:text-base font-extrabold text-white leading-snug">
+                  ${ex.name}
+                </h3>
+                <div class="mt-1.5 inline-flex items-center px-2.5 py-1 rounded-full bg-sky-500/15 border border-sky-400/30 text-sky-300 text-xs font-bold">
+                  ${ex.reps}
+                </div>
+              </div>
+            </div>
+
+            <p class="mt-2.5 text-xs sm:text-sm text-slate-300 leading-relaxed">
+              ${ex.desc}
+            </p>
+
+            ${mediaHtml}
+
+            <div class="mt-3 flex flex-wrap items-center gap-2">
+              ${quickTimers.join('')}
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      // Aggiorna preset predefinito del timer se fermo
+      if (!timerRunning) {
+        setTimerSeconds(day.defaultRest, false);
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Selezione automatica del giorno della settimana
+    function initDayByWeekday() {
+      const weekday = new Date().getDay(); // 0=Dom, 1=Lun, 2=Mar, 3=Mer, 4=Gio, 5=Ven, 6=Sab
+      const map = { 1: 'g1', 2: 'g2', 4: 'g3', 5: 'g4' };
+      const matched = map[weekday];
+      const restBanner = document.getElementById('restBanner');
+      if (matched) {
+        restBanner.classList.add('hidden');
+        renderDay(matched);
+      } else {
+        restBanner.classList.remove('hidden');
+        renderDay('g1');
+      }
+    }
+
+    // Event listener tab giorni
+    document.querySelectorAll('.day-tab').forEach(btn => {
+      btn.addEventListener('click', () => renderDay(btn.dataset.day));
+    });
+
+    // =========================================================================
+    // LIGHTBOX & MODALE CONSIGLI
+    // =========================================================================
+    const infoModal = document.getElementById('infoModal');
+    const lightboxModal = document.getElementById('lightboxModal');
+    const lightboxTitle = document.getElementById('lightboxTitle');
+    const lightboxBody = document.getElementById('lightboxBody');
+
+    document.getElementById('btnInfo').addEventListener('click', () => infoModal.classList.remove('hidden'));
+    document.getElementById('closeInfoModal').addEventListener('click', () => infoModal.classList.add('hidden'));
+    infoModal.addEventListener('click', e => { if (e.target === infoModal) infoModal.classList.add('hidden'); });
+
+    function openLightbox(title, items) {
+      lightboxTitle.textContent = title;
+      lightboxBody.innerHTML = items.map(item => `
+        <div class="rounded-2xl bg-slate-900 border border-slate-800 overflow-hidden p-2">
+          ${item.label ? `<p class="text-xs font-bold text-sky-300 px-1 pb-2">${item.label}</p>` : ''}
+          <img src="${item.src}"
+               alt="${item.label || title}"
+               class="w-full h-auto rounded-xl block"
+               onerror="this.replaceWith(createLightboxFallback('${item.svgType || 'chest_fly'}', '${item.src}'))" />
+        </div>
+      `).join('');
+      lightboxModal.classList.remove('hidden');
+    }
+
+    window.createLightboxFallback = function (svgType, src) {
+      const div = document.createElement('div');
+      div.className = 'w-full aspect-video rounded-xl overflow-hidden border border-slate-700';
+      div.innerHTML = getFallbackSVG(svgType, src);
+      return div;
+    };
+
+    document.getElementById('closeLightbox').addEventListener('click', () => lightboxModal.classList.add('hidden'));
+    lightboxModal.addEventListener('click', e => { if (e.target === lightboxModal) lightboxModal.classList.add('hidden'); });
+
+    // Tap su qualsiasi immagine esercizio
+    document.getElementById('exerciseList').addEventListener('click', e => {
+      const frame = e.target.closest('[data-lightbox-src]');
+      if (!frame) return;
+      openLightbox(frame.dataset.lightboxTitle, [{
+        src: frame.dataset.lightboxSrc,
+        svgType: frame.dataset.lightboxSvg
+      }]);
+    });
+
+    // Pulsante "Vedi tavole intere del giorno"
+    document.getElementById('btnFullCharts').addEventListener('click', () => {
+      const day = WORKOUT_DAYS[currentDayId];
+      openLightbox(`Tavole intere • ${day.shortLabel}`, day.charts);
+    });
+
+    // =========================================================================
+    // TIMER DI RECUPERO + WEB AUDIO BEEP + VIBRAZIONE + WAKE LOCK
+    // =========================================================================
+    let totalSeconds = 60;
+    let remainingSeconds = 60;
+    let timerInterval = null;
+    let timerRunning = false;
+    let wakeLockSentinel = null;
+    let audioCtx = null;
+
+    const timerDisplay = document.getElementById('timerDisplay');
+    const timerStatus = document.getElementById('timerStatus');
+    const timerProgress = document.getElementById('timerProgress');
+    const btnPlayPause = document.getElementById('btnPlayPause');
+    const timerBar = document.getElementById('timerBar');
+    const wakeBadge = document.getElementById('wakeBadge');
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function updateTimerUI() {
+      timerDisplay.textContent = formatTime(remainingSeconds);
+      const pct = totalSeconds > 0 ? Math.max(0, (remainingSeconds / totalSeconds) * 100) : 0;
+      timerProgress.style.width = `${pct}%`;
+
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        const isSelected = Number(btn.dataset.preset) === totalSeconds;
+        btn.className = isSelected
+          ? 'preset-btn px-3 py-1 rounded-full text-xs font-semibold bg-slate-800 text-sky-300 border border-sky-400/50 active:scale-95 transition'
+          : 'preset-btn px-3 py-1 rounded-full text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 active:scale-95 transition';
+      });
+    }
+
+    async function requestWakeLock() {
+      if (!('wakeLock' in navigator)) return;
+      try {
+        wakeLockSentinel = await navigator.wakeLock.request('screen');
+        wakeBadge.classList.remove('hidden');
+        wakeLockSentinel.addEventListener('release', () => {
+          wakeBadge.classList.add('hidden');
+        });
+      } catch (_) {}
+    }
+
+    async function releaseWakeLock() {
+      if (wakeLockSentinel) {
+        try { await wakeLockSentinel.release(); } catch (_) {}
+        wakeLockSentinel = null;
+      }
+      wakeBadge.classList.add('hidden');
+    }
+
+    function playTripleBeep() {
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!audioCtx) audioCtx = new AudioContextClass();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const now = audioCtx.currentTime;
+        [0, 0.22, 0.44].forEach(offset => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(880, now + offset);
+          gain.gain.setValueAtTime(0.001, now + offset);
+          gain.gain.exponentialRampToValueAtTime(0.22, now + offset + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.16);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + offset);
+          osc.stop(now + offset + 0.17);
+        });
+      } catch (_) {}
+    }
+
+    function triggerTimerComplete() {
+      pauseTimer();
+      timerStatus.textContent = 'Tempo scaduto!';
+      timerStatus.className = 'text-[11px] font-bold text-sky-400 uppercase tracking-wide';
+      playTripleBeep();
+      if ('vibrate' in navigator) {
+        try { navigator.vibrate([200, 100, 200]); } catch (_) {}
+      }
+      timerBar.classList.remove('timer-finished');
+      void timerBar.offsetWidth;
+      timerBar.classList.add('timer-finished');
+    }
+
+    function startTimer() {
+      if (remainingSeconds <= 0) remainingSeconds = totalSeconds;
+      if (timerRunning) return;
+      timerRunning = true;
+      btnPlayPause.textContent = 'Pausa';
+      timerStatus.textContent = 'In corso';
+      timerStatus.className = 'text-[11px] font-bold text-emerald-400 uppercase tracking-wide';
+      requestWakeLock();
+
+      // Inizializza AudioContext su interazione utente per sbloccare l'audio mobile
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass && !audioCtx) audioCtx = new AudioContextClass();
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      } catch (_) {}
+
+      timerInterval = setInterval(() => {
+        remainingSeconds -= 1;
+        updateTimerUI();
+        if (remainingSeconds <= 0) {
+          remainingSeconds = 0;
+          updateTimerUI();
+          triggerTimerComplete();
+        }
+      }, 1000);
+    }
+
+    function pauseTimer() {
+      timerRunning = false;
+      clearInterval(timerInterval);
+      timerInterval = null;
+      btnPlayPause.textContent = 'Avvia';
+      if (remainingSeconds > 0) {
+        timerStatus.textContent = 'In pausa';
+        timerStatus.className = 'text-[11px] font-semibold text-amber-300 uppercase tracking-wide';
+      }
+      releaseWakeLock();
+    }
+
+    function setTimerSeconds(sec, autoStart) {
+      pauseTimer();
+      totalSeconds = Math.max(15, sec);
+      remainingSeconds = totalSeconds;
+      timerStatus.textContent = 'Pronto';
+      timerStatus.className = 'text-[11px] font-semibold text-slate-400 uppercase tracking-wide';
+      updateTimerUI();
+      if (autoStart) startTimer();
+    }
+
+    window.launchTimer = function (sec, autoStart) {
+      setTimerSeconds(sec, autoStart);
+    };
+
+    btnPlayPause.addEventListener('click', () => {
+      if (timerRunning) pauseTimer();
+      else startTimer();
+    });
+
+    document.getElementById('btnReset').addEventListener('click', () => {
+      setTimerSeconds(totalSeconds, false);
+    });
+
+    document.getElementById('btnMinus15').addEventListener('click', () => {
+      remainingSeconds = Math.max(5, remainingSeconds - 15);
+      if (!timerRunning) totalSeconds = remainingSeconds;
+      updateTimerUI();
+    });
+
+    document.getElementById('btnPlus15').addEventListener('click', () => {
+      remainingSeconds += 15;
+      if (remainingSeconds > totalSeconds) totalSeconds = remainingSeconds;
+      updateTimerUI();
+    });
+
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => setTimerSeconds(Number(btn.dataset.preset), false));
+    });
+
+    // Riattiva WakeLock se l'utente torna sulla tab mentre il timer è attivo
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && timerRunning) {
+        requestWakeLock();
+      }
+    });
+
+    // Avvio iniziale
+    initDayByWeekday();
+    updateTimerUI();
+  </script>
+</body>
+</html>
